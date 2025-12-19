@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trash Catcher Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: sans-serif;
+      background: #f0f0f0;
+    }
+    #gameCanvas {
+      background: #fff;
+      display: block;
+      margin: auto;
+      border: 2px solid #333;
+    }
+    #scoreboard {
+      text-align: center;
+      font-size: 24px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+  <div id="scoreboard">Score: 0 | Level: 1</div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const bin = {
+      x: canvas.width / 2 - 40,
+      y: canvas.height - 30,
+      width: 80,
+      height: 20,
+      speed: 7
+    };
+
+    let trashes = [];
+    let score = 0;
+    let level = 1;
+    let trashSpeed = 2;
+    let keys = {};
+
+    function spawnTrash() {
+      const x = Math.random() * (canvas.width - 20);
+      trashes.push({ x, y: 0, size: 20 });
+    }
+
+    function updateLevel() {
+      if (score >= 10) {
+        level = 2;
+        trashSpeed = 4;
+      }
+      if (score >= 20) {
+        level = 3;
+        trashSpeed = 6;
+      }
+    }
+
+    function drawBin() {
+      ctx.fillStyle = "#2ecc71";
+      ctx.fillRect(bin.x, bin.y, bin.width, bin.height);
+    }
+
+    function drawTrash() {
+      ctx.fillStyle = "#3498db";
+      trashes.forEach(t => {
+        ctx.fillRect(t.x, t.y, t.size, t.size);
+      });
+    }
+
+    function moveBin() {
+      if (keys["ArrowLeft"] && bin.x > 0) bin.x -= bin.speed;
+      if (keys["ArrowRight"] && bin.x < canvas.width - bin.width) bin.x += bin.speed;
+    }
+
+    function updateTrash() {
+      trashes.forEach(t => t.y += trashSpeed);
+      trashes = trashes.filter(t => {
+        if (
+          t.y + t.size >= bin.y &&
+          t.x + t.size > bin.x &&
+          t.x < bin.x + bin.width
+        ) {
+          score++;
+          updateLevel();
+          document.getElementById("scoreboard").textContent = `Score: ${score} | Level: ${level}`;
+          return false;
+        }
+        return t.y < canvas.height;
+      });
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      moveBin();
+      updateTrash();
+      drawBin();
+      drawTrash();
+      requestAnimationFrame(gameLoop);
+    }
+
+    setInterval(spawnTrash, 1000);
+    window.addEventListener("keydown", e => keys[e.key] = true);
+    window.addEventListener("keyup", e => keys[e.key] = false);
+
+    gameLoop();
+  </script>
+</body>
+</html>
+
+  
+
+
+
